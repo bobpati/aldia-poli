@@ -20,7 +20,8 @@ public class SecurityConfig {
         http
                 .userDetailsService(uds)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/login", "/registro", "/css/**", "/webjars/**").permitAll()
+                        .requestMatchers("/", "/login", "/registro", "/css/**", "/js/**", "/img/**", "/fonts/**", "/webjars/**")
+                        .permitAll()
                         .anyRequest().authenticated())
                 .formLogin(form -> form
                         .loginPage("/login")

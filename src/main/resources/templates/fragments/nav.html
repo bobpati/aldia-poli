@@ -1,19 +1,61 @@
-<!doctype html><html xmlns:th="http://www.thymeleaf.org"><body>
-<nav th:fragment="nav" class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
-  <div class="container">
-    <a class="navbar-brand fw-bold" th:href="@{/dashboard}">AlDía Poli</a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav"><span class="navbar-toggler-icon"></span></button>
-    <div class="collapse navbar-collapse" id="nav">
-      <ul class="navbar-nav me-auto">
-        <li class="nav-item"><a class="nav-link" th:href="@{/dashboard}">Dashboard</a></li>
-        <li class="nav-item"><a class="nav-link" th:href="@{/semestres}">Semestres</a></li>
-        <li class="nav-item"><a class="nav-link" th:href="@{/materias}">Materias</a></li>
-        <li class="nav-item"><a class="nav-link" th:href="@{/notificaciones}">Notificaciones</a></li>
-        <li class="nav-item"><a class="nav-link" th:href="@{/semestres/historial}">Historial</a></li>
-      </ul>
-      <form th:action="@{/logout}" method="post"><button class="btn btn-outline-light btn-sm">Cerrar sesión</button></form>
-    </div>
-  </div>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
-</nav>
-</body></html>
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="nav(seccion)">
+    <a class="salto-contenido" href="#contenido">Saltar al contenido</a>
+    <header class="portal-header">
+        <div class="portal-header__marca">
+            <button type="button" class="icon-button menu-button" aria-label="Abrir menú"
+                    aria-controls="menu-principal" aria-expanded="false" data-menu hidden>
+                <span class="icon icon-menu" aria-hidden="true"></span>
+            </button>
+            <a class="marca" th:href="@{/dashboard}">
+                <span class="marca__icono" aria-hidden="true"><span class="icon icon-grado"></span></span>
+                <span>AlDía <strong>Poli</strong></span>
+            </a>
+        </div>
+        <a class="icon-button acceso-avisos" th:href="@{/notificaciones}" aria-label="Notificaciones"
+           th:attr="aria-label=${noLeidas != null and noLeidas > 0 ? 'Notificaciones sin leer: ' + noLeidas : 'Notificaciones'}">
+            <span class="icon icon-campana" aria-hidden="true"></span>
+            <span class="acceso-avisos__cantidad" th:if="${noLeidas != null and noLeidas > 0}"
+                  th:text="${noLeidas > 99 ? '99+' : noLeidas}" aria-hidden="true"></span>
+        </a>
+    </header>
+    <aside class="portal-sidebar" id="menu-principal">
+        <nav aria-label="Principal">
+            <ul class="menu-lista">
+                <li><a class="menu-enlace" th:href="@{/dashboard}"
+                       th:attr="aria-current=${seccion == 'panel' ? 'page' : null}">
+                    <span class="icon icon-panel" aria-hidden="true"></span> Panel académico
+                </a></li>
+                <li><a class="menu-enlace" th:href="@{/semestres}"
+                       th:attr="aria-current=${seccion == 'semestres' ? 'page' : null}">
+                    <span class="icon icon-semestre" aria-hidden="true"></span> Semestres
+                </a></li>
+                <li><a class="menu-enlace" th:href="@{/materias}"
+                       th:attr="aria-current=${seccion == 'materias' ? 'page' : null}">
+                    <span class="icon icon-libro" aria-hidden="true"></span> Materias
+                </a></li>
+                <li><a class="menu-enlace" th:href="@{/notificaciones}"
+                       th:attr="aria-current=${seccion == 'notificaciones' ? 'page' : null}">
+                    <span class="icon icon-campana" aria-hidden="true"></span> Notificaciones
+                </a></li>
+                <li><a class="menu-enlace" th:href="@{/semestres/historial}"
+                       th:attr="aria-current=${seccion == 'historial' ? 'page' : null}">
+                    <span class="icon icon-historial" aria-hidden="true"></span> Historial
+                </a></li>
+            </ul>
+        </nav>
+        <div class="portal-sidebar__pie">
+            <a class="menu-enlace" href="https://www.politecnicojic.edu.co/" target="_blank" rel="noopener"
+               aria-label="Sitio oficial del Poli (abre en una pestaña nueva)">
+                <span class="icon icon-externo" aria-hidden="true"></span> Sitio oficial del Poli
+            </a>
+            <form th:action="@{/logout}" method="post">
+                <button class="menu-enlace" type="submit"><span class="icon icon-salir" aria-hidden="true"></span> Cerrar sesión</button>
+            </form>
+        </div>
+    </aside>
+</th:block>
+</body>
+</html>

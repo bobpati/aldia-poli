@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside class="auth-marca" th:fragment="marca">
+    <a class="marca" th:href="@{/login}">
+        <span class="marca__icono" aria-hidden="true"><span class="icon icon-grado"></span></span>
+        <span>AlDía <strong>Poli</strong></span>
+    </a>
+    <p class="auth-marca__titulo">Seguimiento académico</p>
+    <a class="auth-marca__enlace" href="https://www.politecnicojic.edu.co/" target="_blank" rel="noopener"
+       aria-label="Sitio oficial del Poli (abre en una pestaña nueva)">Sitio oficial del Poli
+        <span class="icon icon-externo" aria-hidden="true"></span>
+    </a>
+</aside>
+</body>
+</html>
