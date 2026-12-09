@@ -27,7 +27,7 @@
         <a th:href="@{/notificaciones}">Ver</a>
       </div>
       <div class="row g-3">
-        <div class="col-md-4" th:each="m : ${materias}">
+        <div class="col-md-4" th:each="m : ${materias}" th:with="resumen=${resumenes[m.id]}">
           <div class="card h-100 shadow-sm">
             <div class="card-body">
               <div class="d-flex justify-content-between">
@@ -37,16 +37,18 @@
                   th:text="${m.creditos + ' cr'}"
                 ></span>
               </div>
+              <p th:if="${resumen.promedioActual() == null}" class="text-muted">Sin calificaciones</p>
               <p
+                th:if="${resumen.promedioActual() != null}"
                 class="display-6 mb-1"
-                th:text="${#numbers.formatDecimal(promedios[m.id],1,2)}"
+                th:text="${#numbers.formatDecimal(resumen.promedioActual(),1,2)}"
               ></p>
               <span
-                th:if="${promedios[m.id] < 3.0}"
+                th:if="${resumen.enRiesgo()}"
                 class="badge text-bg-danger"
                 >En riesgo</span
               ><span
-                th:unless="${promedios[m.id] < 3.0}"
+                th:if="${resumen.promedioActual() != null and !resumen.enRiesgo()}"
                 class="badge text-bg-success"
                 >Estable</span
               >
@@ -77,6 +79,5 @@
         No tienes actividades próximas.
       </p>
     </main>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   </body>
 </html>

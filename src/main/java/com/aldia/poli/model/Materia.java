@@ -3,21 +3,25 @@ package com.aldia.poli.model;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "materia")
+@Table(name = "materia", uniqueConstraints =
+    @UniqueConstraint(name = "uk_materia_semestre_codigo", columnNames = {"semestre_id", "codigo"}))
 public class Materia {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @NotBlank
+    @Size(max = 255)
     @Column(nullable = false)
     private String nombre;
 
     @NotBlank
+    @Size(max = 255)
     @Column(nullable = false)
     private String codigo;
 

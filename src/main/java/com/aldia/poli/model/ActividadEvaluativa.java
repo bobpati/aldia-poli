@@ -42,6 +42,9 @@ public abstract class ActividadEvaluativa implements ISubject {
     @OneToOne(mappedBy = "actividad", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private Calificacion calificacion;
 
+    @OneToMany(mappedBy = "actividad", cascade = CascadeType.REMOVE)
+    private List<Notificacion> notificaciones = new ArrayList<>();
+
     @Transient
     private final List<IObserver> observers = new ArrayList<>();
 
@@ -59,7 +62,9 @@ public abstract class ActividadEvaluativa implements ISubject {
     public Calificacion getCalificacion() { return calificacion; }
 
     public void registrarCalificacion(double valor, String observacion) {
-        if (valor < 0.0 || valor > 5.0) throw new IllegalArgumentException("La nota debe estar entre 0.0 y 5.0");
+        if (!Double.isFinite(valor) || valor < 0.0 || valor > 5.0) {
+            throw new IllegalArgumentException("La nota debe estar entre 0.0 y 5.0.");
+        }
         if (calificacion == null) {
             calificacion = new Calificacion();
             calificacion.setActividad(this);
