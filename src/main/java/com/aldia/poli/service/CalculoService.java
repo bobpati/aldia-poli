@@ -5,8 +5,16 @@ import com.aldia.poli.model.Materia;
 import com.aldia.poli.model.Semestre;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+
 @Service
 public class CalculoService {
+    public BigDecimal porcentajeConfigurado(Materia materia) {
+        return materia.getActividades().stream()
+            .map(a -> BigDecimal.valueOf(a.getPorcentaje()))
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
     public double acumulado(Materia materia) {
         return materia.getActividades().stream().mapToDouble(ActividadEvaluativa::calcularNota).sum();
     }

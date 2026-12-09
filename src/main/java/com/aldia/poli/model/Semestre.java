@@ -3,12 +3,14 @@ package com.aldia.poli.model;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "semestre")
+@Table(name = "semestre", uniqueConstraints =
+    @UniqueConstraint(name = "uk_semestre_estudiante_periodo", columnNames = {"estudiante_id", "periodo"}))
 public class Semestre {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -19,10 +21,12 @@ public class Semestre {
     private String periodo;
 
     @NotNull
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     @Column(name = "fecha_inicio", nullable = false)
     private LocalDate fechaInicio;
 
     @NotNull
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     @Column(name = "fecha_fin", nullable = false)
     private LocalDate fechaFin;
 

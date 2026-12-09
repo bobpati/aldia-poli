@@ -42,6 +42,9 @@ public abstract class ActividadEvaluativa implements ISubject {
     @OneToOne(mappedBy = "actividad", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private Calificacion calificacion;
 
+    @OneToMany(mappedBy = "actividad", cascade = CascadeType.REMOVE)
+    private List<Notificacion> notificaciones = new ArrayList<>();
+
     @Transient
     private final List<IObserver> observers = new ArrayList<>();
 
