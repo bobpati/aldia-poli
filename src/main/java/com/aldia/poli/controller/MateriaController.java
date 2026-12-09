@@ -22,6 +22,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.security.Principal;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import static org.springframework.http.HttpStatus.CONFLICT;
 
@@ -45,8 +47,11 @@ public class MateriaController {
 
     @GetMapping
     public String listar(Principal principal, Model model) {
-        model.addAttribute("materias", service.listar(principal.getName()));
-        model.addAttribute("calculo", calculoService);
+        var materias = service.listar(principal.getName());
+        Map<Long, CalculoService.ResumenMateria> resumenes = new LinkedHashMap<>();
+        materias.forEach(materia -> resumenes.put(materia.getId(), calculoService.resumirMateria(materia)));
+        model.addAttribute("materias", materias);
+        model.addAttribute("resumenes", resumenes);
         return "materias/lista";
     }
 
@@ -111,24 +116,31 @@ public class MateriaController {
     @GetMapping("/{id}")
     public String detalle(@PathVariable Long id, Principal principal, Model model) {
         Materia materia = service.obtenerPropia(id, principal.getName());
-        BigDecimal configurado = calculoService.porcentajeConfigurado(materia);
         model.addAttribute("materia", materia);
-        model.addAttribute("promedio", calculoService.promedioActual(materia));
-        model.addAttribute("acumulado", calculoService.acumulado(materia));
-        model.addAttribute("evaluado", calculoService.porcentajeEvaluado(materia));
-        model.addAttribute("configurado", configurado);
-        model.addAttribute("disponible", BigDecimal.valueOf(100).subtract(configurado));
+        model.addAttribute("resumen", calculoService.resumirMateria(materia));
+        model.addAttribute("metaInicial", CalculoService.NOTA_APROBACION);
         model.addAttribute("editable", materia.getSemestre().getEstado() != EstadoSemestre.FINALIZADO);
         return "materias/detalle";
     }
 
     @GetMapping("/{id}/meta")
-    public String meta(@PathVariable Long id, @RequestParam(defaultValue = "3.0") double meta, Principal principal,
+    public String meta(@PathVariable Long id, @RequestParam(required = false) String meta, Principal principal,
                        Model model) {
         Materia materia = service.obtenerPropia(id, principal.getName());
+        CalculoService.ResumenMateria resumen = calculoService.resumirMateria(materia);
+        String valor = meta == null ? CalculoService.NOTA_APROBACION.toPlainString() : meta;
         model.addAttribute("materia", materia);
-        model.addAttribute("meta", meta);
-        model.addAttribute("necesaria", calculoService.notaNecesaria(materia, meta));
+        model.addAttribute("resumen", resumen);
+        model.addAttribute("meta", valor);
+        try {
+            BigDecimal objetivo = new BigDecimal(valor);
+            if (objetivo.scale() > 2 || objetivo.scale() < 0) {
+                throw new IllegalArgumentException("Precisión no válida.");
+            }
+            model.addAttribute("proyeccion", calculoService.proyectarMeta(resumen, objetivo));
+        } catch (IllegalArgumentException error) {
+            model.addAttribute("error", "Ingresa una meta entre 0 y 5 con hasta dos decimales.");
+        }
         return "actividades/meta";
     }
 

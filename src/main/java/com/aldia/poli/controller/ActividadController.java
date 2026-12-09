@@ -1,6 +1,7 @@
 package com.aldia.poli.controller;
 
 import com.aldia.poli.dto.ActividadDto;
+import com.aldia.poli.dto.CalificacionDto;
 import com.aldia.poli.model.ActividadEvaluativa;
 import com.aldia.poli.model.EstadoSemestre;
 import com.aldia.poli.model.Materia;
@@ -91,10 +92,35 @@ public class ActividadController {
         return "actividades/form";
     }
 
+    @GetMapping("/{id}/calificacion")
+    public String formCalificacion(@PathVariable Long id, Principal principal, Model model) {
+        ActividadEvaluativa actividad = service.obtenerPropia(id, principal.getName());
+        CalificacionDto dto = new CalificacionDto();
+        if (actividad.getCalificacion() != null) {
+            dto.setValor(BigDecimal.valueOf(actividad.getCalificacion().getValor()));
+            dto.setObservacion(actividad.getCalificacion().getObservacion());
+        }
+        model.addAttribute("calificacion", dto);
+        return formularioCalificacion(actividad, model);
+    }
+
     @PostMapping("/{id}/calificacion")
-    public String calificar(@PathVariable Long id, @RequestParam double valor,
-                            @RequestParam(defaultValue = "") String observacion, Principal principal) {
-        return "redirect:/materias/" + service.registrarCalificacion(id, valor, observacion, principal.getName());
+    public String calificar(@PathVariable Long id, @Valid @ModelAttribute("calificacion") CalificacionDto dto,
+                            BindingResult errors, Principal principal, Model model, RedirectAttributes redirect) {
+        if (errors.hasErrors()) {
+            return formularioCalificacion(service.obtenerPropia(id, principal.getName()), model);
+        }
+        Long materiaId = service.registrarCalificacion(id, dto.getValor().doubleValue(), dto.getObservacion(), principal.getName());
+        redirect.addFlashAttribute("notaRegistrada", dto.getValor());
+        return "redirect:/materias/" + materiaId;
+    }
+
+    private String formularioCalificacion(ActividadEvaluativa actividad, Model model) {
+        if (actividad.getMateria().getSemestre().getEstado() == EstadoSemestre.FINALIZADO) {
+            throw new ResponseStatusException(CONFLICT, "El semestre está finalizado.");
+        }
+        model.addAttribute("actividad", actividad);
+        return "actividades/calificacion";
     }
 
     @PostMapping("/{id}/eliminar")

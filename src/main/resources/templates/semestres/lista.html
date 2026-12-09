@@ -20,7 +20,7 @@
             <thead><tr><th>Periodo</th><th>Inicio</th><th>Fin</th><th>Estado</th><th>Materias</th><th>Acciones</th></tr></thead>
             <tbody>
             <tr th:each="s : ${semestres}">
-                <td th:text="${s.periodo}"></td>
+                <td><a th:href="@{/semestres/{id}(id=${s.id})}" th:text="${s.periodo}"></a></td>
                 <td th:text="${s.fechaInicio}"></td>
                 <td th:text="${s.fechaFin}"></td>
                 <td><span class="badge text-bg-secondary" th:text="${s.estado}"></span></td>

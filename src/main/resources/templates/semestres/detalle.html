@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Detalle del semestre | AlDía Poli</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+<main class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-start">
+        <div>
+            <h1 class="h3" th:text="${'Semestre ' + semestre.periodo}"></h1>
+            <p class="text-muted" th:text="${semestre.fechaInicio + ' a ' + semestre.fechaFin + ' · ' + semestre.estado}"></p>
+        </div>
+        <a th:if="${semestre.estado.name() != 'FINALIZADO'}" class="btn btn-primary"
+           th:href="@{/materias/nueva(semestreId=${semestre.id})}">+ Materia</a>
+    </div>
+    <div class="card card-body mb-4">
+        <h2 class="h5">Promedio ponderado del semestre</h2>
+        <p th:if="${resumen.promedio() == null}" class="mb-0 text-muted">Sin información suficiente.</p>
+        <div th:if="${resumen.promedio() != null}">
+            <strong class="fs-3 me-2" th:text="${#numbers.formatDecimal(resumen.promedio(),1,2)}"></strong>
+            <span class="badge text-bg-secondary" th:text="${resumen.definitivo() ? 'Definitivo' : 'Provisional'}"></span>
+            <p class="mb-0 text-muted" th:text="${resumen.creditosEvaluados() + ' créditos incluidos en el cálculo'}"></p>
+        </div>
+    </div>
+    <h2 class="h5">Materias</h2>
+    <p th:if="${resumen.materias().isEmpty()}" class="text-muted">Sin materias registradas.</p>
+    <div class="table-responsive" th:unless="${resumen.materias().isEmpty()}">
+        <table class="table align-middle">
+            <thead><tr><th>Materia</th><th>Créditos</th><th>Nota incluida</th><th>Estado</th></tr></thead>
+            <tbody>
+            <tr th:each="n : ${resumen.materias()}">
+                <td><a th:href="@{/materias/{id}(id=${n.materia().id})}" th:text="${n.materia().nombre}"></a></td>
+                <td th:text="${n.materia().creditos}"></td>
+                <td th:text="${n.nota() == null ? 'Sin calificaciones' : #numbers.formatDecimal(n.nota(),1,2)}"></td>
+                <td th:text="${n.nota() == null ? 'Pendiente' : (n.definitiva() ? 'Definitiva' : 'Provisional')}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <a th:href="@{/semestres}">Volver a semestres</a>
+</main>
+</body>
+</html>

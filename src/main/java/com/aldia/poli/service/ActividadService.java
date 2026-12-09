@@ -77,7 +77,7 @@ public class ActividadService {
     }
 
     private void validar(ActividadDto dto, Materia materia, Long idEditado) {
-        BigDecimal disponibles = CIEN.subtract(calculoService.porcentajeConfigurado(materia));
+        BigDecimal disponibles = CIEN.subtract(calculoService.resumirMateria(materia).configurado());
         if (idEditado != null) {
             disponibles = disponibles.add(materia.getActividades().stream()
                 .filter(a -> a.getId().equals(idEditado))

@@ -5,6 +5,9 @@ import com.aldia.poli.model.Estudiante;
 import com.aldia.poli.service.CalculoService;
 import com.aldia.poli.service.NotificacionService;
 
+import java.math.BigDecimal;
+import java.util.Locale;
+
 public class RendimientoObserver implements IObserver {
     private final Estudiante estudiante;
     private final ActividadEvaluativa actividad;
@@ -21,8 +24,9 @@ public class RendimientoObserver implements IObserver {
 
     @Override
     public void actualizar(String mensaje) {
-        double promedio = calculoService.promedioActual(actividad.getMateria());
-        String completo = mensaje + String.format(". Promedio actual de %s: %.2f", actividad.getMateria().getNombre(), promedio);
+        BigDecimal promedio = calculoService.resumirMateria(actividad.getMateria()).promedioActual();
+        String completo = mensaje + String.format(Locale.forLanguageTag("es-CO"), ". Promedio actual de %s: %.2f",
+            actividad.getMateria().getNombre(), promedio);
         notificacionService.enviar(estudiante, completo, actividad);
     }
 }

@@ -25,10 +25,10 @@ public class DashboardController {
     @GetMapping("/dashboard")
     public String dashboard(Principal principal, Model model) {
         var materias = materiaService.listar(principal.getName());
-        Map<Long, Double> promedios = new LinkedHashMap<>();
-        for (Materia m : materias) promedios.put(m.getId(), calculoService.promedioActual(m));
+        Map<Long, CalculoService.ResumenMateria> resumenes = new LinkedHashMap<>();
+        for (Materia m : materias) resumenes.put(m.getId(), calculoService.resumirMateria(m));
         model.addAttribute("materias", materias);
-        model.addAttribute("promedios", promedios);
+        model.addAttribute("resumenes", resumenes);
         model.addAttribute("proximas", actividadService.proximas(principal.getName(), 7));
         model.addAttribute("noLeidas", notificacionService.noLeidas(principal.getName()));
         return "dashboard";

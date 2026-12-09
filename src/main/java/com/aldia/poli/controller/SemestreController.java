@@ -1,6 +1,7 @@
 package com.aldia.poli.controller;
 
 import com.aldia.poli.model.Semestre;
+import com.aldia.poli.service.CalculoService;
 import com.aldia.poli.service.SemestreService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
@@ -23,8 +24,11 @@ import java.security.Principal;
 public class SemestreController {
     private final SemestreService service;
 
-    public SemestreController(SemestreService service) {
+    private final CalculoService calculoService;
+
+    public SemestreController(SemestreService service, CalculoService calculoService) {
         this.service = service;
+        this.calculoService = calculoService;
     }
 
     @InitBinder("semestre")
@@ -36,6 +40,14 @@ public class SemestreController {
     public String listar(Principal principal, Model model) {
         model.addAttribute("semestres", service.listar(principal.getName()));
         return "semestres/lista";
+    }
+
+    @GetMapping("/{id}")
+    public String detalle(@PathVariable Long id, Principal principal, Model model) {
+        Semestre semestre = service.obtenerPropio(id, principal.getName());
+        model.addAttribute("semestre", semestre);
+        model.addAttribute("resumen", calculoService.resumirSemestre(semestre));
+        return "semestres/detalle";
     }
 
     @GetMapping("/nuevo")

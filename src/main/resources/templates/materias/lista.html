@@ -28,7 +28,8 @@
               <p>
                 Promedio actual:
                 <strong
-                  th:text="${#numbers.formatDecimal(calculo.promedioActual(m),1,2)}"
+                  th:with="promedio=${resumenes[m.id].promedioActual()}"
+                  th:text="${promedio == null ? 'Sin calificaciones' : #numbers.formatDecimal(promedio,1,2)}"
                 ></strong>
               </p>
               <a
