@@ -18,6 +18,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/semestres")
@@ -40,6 +42,16 @@ public class SemestreController {
     public String listar(Principal principal, Model model) {
         model.addAttribute("semestres", service.listar(principal.getName()));
         return "semestres/lista";
+    }
+
+    @GetMapping("/historial")
+    public String historial(Principal principal, Model model) {
+        var semestres = service.listarHistorial(principal.getName());
+        Map<Long, CalculoService.ResumenSemestre> resumenes = new LinkedHashMap<>();
+        semestres.forEach(semestre -> resumenes.put(semestre.getId(), calculoService.resumirSemestre(semestre)));
+        model.addAttribute("semestres", semestres);
+        model.addAttribute("resumenes", resumenes);
+        return "semestres/historial";
     }
 
     @GetMapping("/{id}")

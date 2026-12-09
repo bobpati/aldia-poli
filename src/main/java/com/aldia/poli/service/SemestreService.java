@@ -29,6 +29,10 @@ public class SemestreService {
         return repository.findByEstudianteCorreoOrderByFechaInicioDesc(correo);
     }
 
+    public List<Semestre> listarHistorial(String correo) {
+        return repository.findByEstudianteCorreoAndEstadoOrderByPeriodoDescFechaInicioDesc(correo, EstadoSemestre.FINALIZADO);
+    }
+
     public Semestre obtenerPropio(Long id, String correo) {
         return repository.findByIdAndEstudianteCorreo(id, correo)
             .orElseThrow(() -> new ResponseStatusException(NOT_FOUND));

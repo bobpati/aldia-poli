@@ -1,5 +1,6 @@
 package com.aldia.poli.repository;
 import com.aldia.poli.model.ActividadEvaluativa;
+import com.aldia.poli.model.EstadoSemestre;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -15,6 +16,12 @@ public interface ActividadRepository extends JpaRepository<ActividadEvaluativa, 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query(value = "update actividad_evaluativa set tipo = :tipo where id = :id", nativeQuery = true)
     void actualizarTipo(Long id, String tipo);
-    List<ActividadEvaluativa> findByMateriaIdOrderByFechaEntregaAsc(Long materiaId);
+
+    @Query("""
+        select a.id from ActividadEvaluativa a where a.fechaEntrega = :fecha
+            and a.calificacion is null and a.materia.semestre.estado <> :estado
+        """)
+    List<Long> buscarPendientesParaRecordatorio(LocalDate fecha, EstadoSemestre estado);
+
     List<ActividadEvaluativa> findByMateriaSemestreEstudianteCorreoAndFechaEntregaBetweenOrderByFechaEntregaAsc(String correo, LocalDate desde, LocalDate hasta);
 }

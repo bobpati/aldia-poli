@@ -67,6 +67,9 @@ public class ActividadService {
         ActividadEvaluativa actividad = bloquearParaModificar(id, correo);
         Materia materia = actividad.getMateria();
         validar(dto, materia, id);
+        if (!actividad.getFechaEntrega().equals(dto.getFechaEntrega())) {
+            notificacionService.eliminarRecordatorios(id);
+        }
         aplicarDatos(actividad, dto);
         Long materiaId = materia.getId();
         if (actividad.getTipo() != dto.getTipo()) {
