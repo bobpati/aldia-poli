@@ -1,102 +1,138 @@
 <!doctype html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title th:text="${materia.nombre}">Materia</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body>
-<div th:replace="~{fragments/nav :: nav}"></div>
-<main class="container pb-4">
-    <div class="d-flex flex-wrap justify-content-between gap-2">
+<head th:replace="~{fragments/estilos :: head(${materia.nombre})}"></head>
+<body class="portal-body">
+<div th:replace="~{fragments/nav :: nav('materias')}"></div>
+<main id="contenido" class="portal-content" tabindex="-1">
+    <a class="enlace-volver mb-2" th:href="@{/materias}"><span class="icon icon-volver" aria-hidden="true"></span> Volver a materias</a>
+    <div class="encabezado-pagina">
         <div>
             <h1 class="h3" th:text="${materia.nombre}"></h1>
-            <p class="text-muted">
+            <p class="text-muted mb-0">
                 <span th:text="${materia.codigo + ' · ' + materia.creditos + ' créditos · '}"></span>
-                <a th:href="@{/semestres/{id}(id=${materia.semestre.id})}" th:text="${materia.semestre.periodo}"></a>
+                <a th:href="@{/semestres/{id}(id=${materia.semestre.id})}" th:text="${'Semestre ' + materia.semestre.periodo}"></a>
             </p>
         </div>
         <div th:if="${editable}" class="d-flex flex-wrap align-items-start gap-2">
-            <a class="btn btn-primary" th:href="@{/actividades/nueva(materiaId=${materia.id})}">+ Actividad</a>
-            <a class="btn btn-outline-primary" th:href="@{/materias/{id}/editar(id=${materia.id})}">Editar materia</a>
-            <form th:action="@{/materias/{id}/eliminar(id=${materia.id})}" method="post"
-                  onsubmit="return confirm('¿Eliminar la materia, sus actividades, notas y notificaciones?')">
-                <button class="btn btn-outline-danger" name="confirmar" value="true">Eliminar materia</button>
-            </form>
+            <a class="btn btn-primary" th:href="@{/actividades/nueva(materiaId=${materia.id})}">
+                <span class="icon icon-mas" aria-hidden="true"></span> Agregar actividad
+            </a>
+            <details class="acciones-desplegables">
+                <summary>Más acciones</summary>
+                <div class="acciones-desplegables__lista">
+                    <a class="btn btn-outline-primary btn-sm" th:href="@{/materias/{id}/editar(id=${materia.id})}">
+                        <span class="icon icon-editar" aria-hidden="true"></span> Editar materia
+                    </a>
+                    <form th:action="@{/materias/{id}/eliminar(id=${materia.id})}" method="post"
+                          onsubmit="return confirm('¿Eliminar la materia, sus actividades, notas y notificaciones?')">
+                        <button type="submit" class="btn btn-outline-danger btn-sm" name="confirmar" value="true">
+                            <span class="icon icon-borrar" aria-hidden="true"></span> Eliminar materia
+                        </button>
+                    </form>
+                </div>
+            </details>
         </div>
     </div>
-    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
-    <div th:if="${notaRegistrada != null}" class="alert alert-success">
-        Nota <strong th:text="${#numbers.formatDecimal(notaRegistrada,1,2)}"></strong> registrada.
-        Promedio actualizado <strong th:text="${#numbers.formatDecimal(resumen.promedioActual(),1,2)}"></strong>.
+    <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+    <div th:if="${notaRegistrada != null}" class="alert alert-success" role="status">
+        Nota <strong th:text="${#numbers.formatDecimal(notaRegistrada,1,2,'COMMA')}"></strong> registrada.
+        Promedio actualizado <strong th:text="${#numbers.formatDecimal(resumen.promedioActual(),1,2,'COMMA')}"></strong>.
     </div>
     <p th:unless="${editable}" class="alert alert-secondary">Semestre finalizado. Solo consulta.</p>
-    <div class="row g-3 mb-3">
-        <div class="col-6 col-lg-3"><div class="card card-body h-100">
+
+    <div class="resumen-notas mb-3" aria-label="Resumen de notas">
+        <div class="panel resumen-nota">
             <small>Promedio actual</small>
-            <strong th:text="${resumen.promedioActual() == null ? 'Sin calificaciones' : #numbers.formatDecimal(resumen.promedioActual(),1,2)}"></strong>
-        </div></div>
-        <div class="col-6 col-lg-3"><div class="card card-body h-100">
+            <strong th:text="${resumen.promedioActual() == null ? 'Sin calificaciones' : #numbers.formatDecimal(resumen.promedioActual(),1,2,'COMMA')}"></strong>
+        </div>
+        <div class="panel resumen-nota">
             <small th:text="${resumen.definitiva() ? 'Nota definitiva' : 'Acumulado parcial'}"></small>
-            <strong th:text="${#numbers.formatDecimal(resumen.acumulado(),1,2)}"></strong>
-        </div></div>
-        <div class="col-6 col-lg-3"><div class="card card-body h-100">
+            <strong th:text="${#numbers.formatDecimal(resumen.acumulado(),1,2,'COMMA')}"></strong>
+        </div>
+        <div class="panel resumen-nota">
             <small>Porcentaje evaluado</small>
-            <strong th:text="${#numbers.formatDecimal(resumen.evaluado(),1,2) + '%'}"></strong>
-        </div></div>
-        <div class="col-6 col-lg-3"><div class="card card-body h-100">
-            <small>Porcentaje pendiente de evaluar</small>
-            <strong th:text="${#numbers.formatDecimal(resumen.pendiente(),1,2) + '%'}"></strong>
-        </div></div>
+            <strong th:text="${#numbers.formatDecimal(resumen.evaluado(),1,2,'COMMA') + ' %'}"></strong>
+        </div>
+        <div class="panel resumen-nota">
+            <small>Pendiente de evaluar</small>
+            <strong th:text="${#numbers.formatDecimal(resumen.pendiente(),1,2,'COMMA') + ' %'}"></strong>
+        </div>
     </div>
-    <p>
-        Configurado <strong th:text="${#numbers.formatDecimal(resumen.configurado(),1,2) + '%'}"></strong> ·
-        Disponible <strong th:text="${#numbers.formatDecimal(resumen.disponible(),1,2) + '%'}"></strong>
-        <span th:if="${resumen.configurado() < 100}" class="text-muted">· Estructura de evaluación incompleta</span>
-        <span th:if="${resumen.configurado() > 100}" class="text-danger">· La estructura supera el 100%</span>
-    </p>
-    <h2 class="h5">Actividades</h2>
-    <p class="text-muted" th:if="${materia.actividades.isEmpty()}">Sin actividades registradas.</p>
-    <div class="table-responsive" th:unless="${materia.actividades.isEmpty()}">
-        <table class="table align-middle">
-            <thead><tr><th>Actividad</th><th>Tipo</th><th>Porcentaje</th><th>Entrega</th><th>Nota</th>
-                <th th:if="${editable}">Acciones</th></tr></thead>
-            <tbody>
-            <tr th:each="a : ${materia.actividades}">
-                <td th:text="${a.nombre}"></td>
-                <td th:text="${a.tipo}"></td>
-                <td th:text="${#numbers.formatDecimal(a.porcentaje,1,2) + '%'}"></td>
-                <td th:text="${a.fechaEntrega}"></td>
-                <td>
-                    <span th:if="${a.calificacion != null}" th:text="${#numbers.formatDecimal(a.calificacion.valor,1,2)}"></span>
-                    <span th:if="${a.calificacion == null}" class="text-muted">Pendiente</span>
-                </td>
-                <td th:if="${editable}">
-                    <div class="d-flex flex-wrap gap-2">
-                        <a class="btn btn-sm btn-outline-success" th:href="@{/actividades/{id}/calificacion(id=${a.id})}"
-                           th:text="${a.calificacion == null ? 'Registrar nota' : 'Editar nota'}"></a>
-                        <a class="btn btn-sm btn-outline-primary" th:href="@{/actividades/{id}/editar(id=${a.id})}">Editar actividad</a>
-                        <form th:action="@{/actividades/{id}/eliminar(id=${a.id})}" method="post"
-                              onsubmit="return confirm('¿Eliminar la actividad, su nota y sus notificaciones?')">
-                            <button class="btn btn-sm btn-outline-danger" name="confirmar" value="true">Eliminar</button>
-                        </form>
+
+    <section class="panel mb-3" aria-labelledby="titulo-actividades">
+        <div class="panel__encabezado">
+            <h2 id="titulo-actividades">Actividades</h2>
+            <span class="estado estado--atencion" th:if="${resumen.configurado() < 100}">Estructura incompleta</span>
+            <span class="estado estado--vencido" th:if="${resumen.configurado() > 100}">La estructura supera el 100 %</span>
+        </div>
+        <div class="medidor mb-3">
+            <div class="medidor__etiqueta">
+                <span>Configurado <strong th:text="${#numbers.formatDecimal(resumen.configurado(),1,2,'COMMA') + ' %'}"></strong></span>
+                <span>Disponible <strong th:text="${#numbers.formatDecimal(resumen.disponible(),1,2,'COMMA') + ' %'}"></strong></span>
+            </div>
+            <progress max="100" th:value="${resumen.configurado()}" aria-label="Porcentaje configurado"></progress>
+        </div>
+        <div th:if="${materia.actividades.isEmpty()}" class="vacio">
+            <p>Sin actividades registradas.</p>
+        </div>
+        <div th:unless="${materia.actividades.isEmpty()}" data-filtro>
+            <div class="filtros" data-filtro-controles hidden>
+                <div class="filtros__opciones" role="group" aria-label="Estado de las actividades">
+                    <button type="button" data-opcion="todos" aria-pressed="true">Todas</button>
+                    <button type="button" data-opcion="pendiente" aria-pressed="false">Pendientes</button>
+                    <button type="button" data-opcion="calificada" aria-pressed="false">Calificadas</button>
+                </div>
+                <span class="filtros__contador" data-filtro-contador role="status"></span>
+            </div>
+            <div class="lista-actividades">
+                <article class="actividad-item" th:each="a : ${materia.actividades}" data-filtro-elemento
+                         th:id="${'actividad-' + a.id}"
+                         th:attr="data-estado=${a.calificacion == null ? 'pendiente' : 'calificada'}">
+                    <div class="actividad-item__datos">
+                        <h3 th:text="${a.nombre}"></h3>
+                        <p>
+                            <span th:text="${a.tipo + ' · ' + #numbers.formatDecimal(a.porcentaje,1,2,'COMMA') + ' % · '}"></span>
+                            <time th:attr="datetime=${a.fechaEntrega}" th:text="${#temporals.format(a.fechaEntrega,'dd/MM/yyyy')}"></time>
+                        </p>
                     </div>
-                </td>
-            </tr>
-            </tbody>
-        </table>
-    </div>
-    <div class="card card-body mt-4">
-        <h2 class="h5">Meta académica</h2>
+                    <strong th:if="${a.calificacion != null}" th:text="${#numbers.formatDecimal(a.calificacion.valor,1,2,'COMMA')}"></strong>
+                    <span th:if="${a.calificacion == null}" class="estado">Pendiente</span>
+                    <div th:if="${editable}" class="actividad-item__acciones">
+                        <a class="btn btn-sm btn-outline-primary" th:href="@{/actividades/{id}/calificacion(id=${a.id})}"
+                           th:text="${a.calificacion == null ? 'Registrar nota' : 'Editar nota'}"></a>
+                        <details class="acciones-desplegables">
+                            <summary th:attr="aria-label=${'Más acciones para ' + a.nombre}">Más acciones</summary>
+                            <div class="acciones-desplegables__lista">
+                                <a class="btn btn-sm btn-outline-primary" th:href="@{/actividades/{id}/editar(id=${a.id})}">Editar actividad</a>
+                                <form th:action="@{/actividades/{id}/eliminar(id=${a.id})}" method="post"
+                                      onsubmit="return confirm('¿Eliminar la actividad, su nota y sus notificaciones?')">
+                                    <button class="btn btn-sm btn-outline-danger" name="confirmar" value="true" type="submit">Eliminar</button>
+                                </form>
+                            </div>
+                        </details>
+                    </div>
+                </article>
+            </div>
+            <div class="vacio" data-filtro-vacio hidden>
+                <p>Sin actividades con este estado.</p>
+                <button type="button" class="btn btn-outline-primary btn-sm">Ver todas</button>
+            </div>
+        </div>
+    </section>
+    <section class="panel" aria-labelledby="titulo-meta">
+        <div class="panel__encabezado"><h2 id="titulo-meta">Meta académica</h2></div>
         <form class="row g-2 align-items-end" th:action="@{/materias/{id}/meta(id=${materia.id})}" method="get">
             <div class="col-sm-4">
                 <label class="form-label" for="meta">Nota objetivo</label>
                 <input class="form-control" id="meta" type="number" name="meta" min="0" max="5" step="0.01" th:value="${metaInicial}" required>
             </div>
-            <div class="col-sm-auto"><button class="btn btn-outline-primary">Calcular nota necesaria</button></div>
+            <div class="col-sm-auto">
+                <button type="submit" class="btn btn-outline-primary">
+                    <span class="icon icon-objetivo" aria-hidden="true"></span> Calcular nota necesaria
+                </button>
+            </div>
         </form>
-    </div>
+    </section>
 </main>
 </body>
 </html>

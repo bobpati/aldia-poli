@@ -1,5 +1,6 @@
 package com.aldia.poli.controller;
 
+import com.aldia.poli.model.EstadoSemestre;
 import com.aldia.poli.model.Materia;
 import com.aldia.poli.service.*;
 import org.springframework.stereotype.Controller;
@@ -29,7 +30,11 @@ public class DashboardController {
         for (Materia m : materias) resumenes.put(m.getId(), calculoService.resumirMateria(m));
         model.addAttribute("materias", materias);
         model.addAttribute("resumenes", resumenes);
-        model.addAttribute("proximas", actividadService.proximas(principal.getName(), 7));
+        var proximas = actividadService.proximas(principal.getName(), 7).stream()
+            .filter(actividad -> actividad.getCalificacion() == null
+                && actividad.getMateria().getSemestre().getEstado() == EstadoSemestre.EN_CURSO)
+            .toList();
+        model.addAttribute("proximas", proximas);
         model.addAttribute("noLeidas", notificacionService.noLeidas(principal.getName()));
         return "dashboard";
     }
