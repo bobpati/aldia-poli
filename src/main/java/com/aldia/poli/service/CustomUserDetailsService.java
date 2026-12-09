@@ -12,7 +12,7 @@ public class CustomUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String correo) throws UsernameNotFoundException {
-        Estudiante e = repository.findByCorreo(correo.toLowerCase())
+        Estudiante e = repository.findByCorreoIgnoreCase(correo.strip())
             .orElseThrow(() -> new UsernameNotFoundException("Correo no registrado"));
         return User.withUsername(e.getCorreo())
             .password(e.getClave())

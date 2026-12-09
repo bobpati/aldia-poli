@@ -4,7 +4,9 @@ import com.aldia.poli.model.*;
 import com.aldia.poli.repository.NotificacionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
+import static org.springframework.http.HttpStatus.NOT_FOUND;
 
 @Service
 public class NotificacionService {
@@ -20,8 +22,8 @@ public class NotificacionService {
     public List<Notificacion> listar(String correo) { return repository.findTop30ByPersonaCorreoOrderByFechaEnvioDesc(correo); }
     public long noLeidas(String correo) { return repository.countByPersonaCorreoAndLeidaFalse(correo); }
     @Transactional public void marcarLeida(Long id, String correo) {
-        Notificacion n = repository.findById(id).orElseThrow();
-        if (!n.getPersona().getCorreo().equalsIgnoreCase(correo)) throw new IllegalArgumentException("Acceso denegado");
+        Notificacion n = repository.findByIdAndPersonaCorreo(id, correo)
+            .orElseThrow(() -> new ResponseStatusException(NOT_FOUND));
         n.setLeida(true); repository.save(n);
     }
     public boolean existeRecordatorio(String correo, Long actividadId, String texto) {

@@ -7,8 +7,10 @@ import com.aldia.poli.repository.ActividadRepository;
 import com.aldia.poli.repository.EventoCalendarioRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDate;
 import java.util.List;
+import static org.springframework.http.HttpStatus.NOT_FOUND;
 
 @Service
 public class ActividadService {
@@ -32,9 +34,8 @@ public class ActividadService {
     }
 
     public ActividadEvaluativa obtenerPropia(Long id, String correo) {
-        ActividadEvaluativa a = repository.findById(id).orElseThrow(() -> new IllegalArgumentException("Actividad no encontrada"));
-        if (!a.getMateria().getSemestre().getEstudiante().getCorreo().equalsIgnoreCase(correo)) throw new IllegalArgumentException("Acceso denegado");
-        return a;
+        return repository.findByIdAndMateriaSemestreEstudianteCorreo(id, correo)
+            .orElseThrow(() -> new ResponseStatusException(NOT_FOUND));
     }
 
     @Transactional

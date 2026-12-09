@@ -5,7 +5,9 @@ import com.aldia.poli.model.Semestre;
 import com.aldia.poli.repository.MateriaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
+import static org.springframework.http.HttpStatus.NOT_FOUND;
 
 @Service
 public class MateriaService {
@@ -16,9 +18,8 @@ public class MateriaService {
     }
     public List<Materia> listar(String correo) { return repository.findBySemestreEstudianteCorreo(correo); }
     public Materia obtenerPropia(Long id, String correo) {
-        Materia m = repository.findById(id).orElseThrow(() -> new IllegalArgumentException("Materia no encontrada"));
-        if (!m.getSemestre().getEstudiante().getCorreo().equalsIgnoreCase(correo)) throw new IllegalArgumentException("Acceso denegado");
-        return m;
+        return repository.findByIdAndSemestreEstudianteCorreo(id, correo)
+            .orElseThrow(() -> new ResponseStatusException(NOT_FOUND));
     }
     @Transactional public Materia guardar(Materia materia, Long semestreId, String correo) {
         Semestre semestre = semestreService.obtenerPropio(semestreId, correo);
